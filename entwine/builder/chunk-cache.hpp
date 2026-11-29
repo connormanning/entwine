@@ -85,7 +85,7 @@ public:
 
     bool insert(Voxel& voxel, Key& key, const ChunkKey& ck, Clipper& clipper);
     void clip(uint64_t depth, const std::map<Xyz, Chunk*>& stale);
-    void clipped() { maybePurge(m_cacheSize); }
+    void clipped();
     void join();
 
     struct Info
@@ -114,7 +114,6 @@ private:
     const Io& m_io;
     Hierarchy& m_hierarchy;
     Pool m_pool;
-    const uint64_t m_cacheSize = 64;
 
     std::array<SpinLock, maxDepth> m_spins;
     std::array<std::map<Xyz, ReffedChunk>, maxDepth> m_slices;

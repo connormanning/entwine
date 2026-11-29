@@ -11,6 +11,7 @@
 #include <entwine/builder/chunk-cache.hpp>
 
 #include <entwine/builder/clipper.hpp>
+#include <entwine/types/metadata.hpp>
 
 namespace entwine
 {
@@ -52,6 +53,11 @@ void ChunkCache::join()
 {
     maybePurge(0);
     m_pool.join();
+}
+
+void ChunkCache::clipped()
+{
+    maybePurge(m_metadata.internal.cacheSize);
 }
 
 bool ChunkCache::insert(

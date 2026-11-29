@@ -18,7 +18,6 @@
 #include <pdal/PipelineManager.hpp>
 
 #include <entwine/builder/clipper.hpp>
-#include <entwine/builder/heuristics.hpp>
 #include <entwine/types/dimension.hpp>
 #include <entwine/types/point-counts.hpp>
 #include <entwine/util/config.hpp>
@@ -306,7 +305,7 @@ void Builder::insert(
     table.setProcess([&]()
     {
         insertedSinceLastSleep += table.numPoints();
-        if (insertedSinceLastSleep > heuristics::sleepCount)
+        if (insertedSinceLastSleep > metadata.internal.sleepCount)
         {
             insertedSinceLastSleep = 0;
             clipper.clip();
