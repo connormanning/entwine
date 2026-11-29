@@ -24,5 +24,8 @@ conda deactivate
 
 conda activate test
 entwine --version
+if [ "$CI_PLAT" == "win" ]; then
+    MIMALLOC_VERBOSE=1 entwine --version 2>&1 | grep "malloc is redirected"
+fi
 conda deactivate
 
