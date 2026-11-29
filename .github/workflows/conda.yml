@@ -19,7 +19,7 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         platform: ['ubuntu-latest','windows-latest','macos-latest']
     env:

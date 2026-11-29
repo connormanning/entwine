@@ -18,7 +18,7 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: ['ubuntu-latest', 'macos-latest', 'windows-latest']
 
@@ -34,8 +34,7 @@ jobs:
     - uses: conda-incubator/setup-miniconda@v3
       with:
         environment-file: "scripts/ci/environment.yml"
-        mamba-version: "*"
-        channels: conda-forge,defaults
+        channels: conda-forge
         activate-environment: "entwine-build"
         channel-priority: true
 
