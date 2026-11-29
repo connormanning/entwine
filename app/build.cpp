@@ -157,7 +157,8 @@ void Build::addArgs()
     m_ap.add(
             "--cacheSize",
             "Number of nodes to cache in memory before serializing to the "
-            "output.",
+            "output (default: enough for every node, up to half of physical "
+            "memory).",
             [this](json j) { m_json["cacheSize"] = extract(j); });
 
     m_ap.add(
@@ -217,6 +218,8 @@ void Build::run()
             metadata.subset->id << "/" <<
             metadata.subset->of << std::endl;
     }
+    std::cout << "Cache size: " << commify(metadata.internal.cacheSize) <<
+        std::endl;
 
     std::cout << std::endl;
 

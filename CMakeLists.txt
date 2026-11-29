@@ -35,6 +35,17 @@ configure_file(${entwine_defs_hpp_in} ${entwine_defs_hpp})
 
 add_definitions(-DNO_ZSTD)
 
+if (WIN32)
+    # use mimalloc if found, otherwise segment heap
+    set(WINDOWS_ALLOCATOR "mimalloc" CACHE STRING
+        "Allocator for entwine.exe: mimalloc, SegmentHeap or Default")
+    set_property(CACHE WINDOWS_ALLOCATOR PROPERTY STRINGS
+        mimalloc SegmentHeap Default)
+    if (NOT WINDOWS_ALLOCATOR MATCHES "^(mimalloc|SegmentHeap|Default)$")
+        message(FATAL_ERROR "Unknown WINDOWS_ALLOCATOR: ${WINDOWS_ALLOCATOR}")
+    endif()
+endif()
+
 include(${CMAKE_DIR}/threads.cmake)
 include(${CMAKE_DIR}/backtrace.cmake)
 include(${CMAKE_DIR}/curl.cmake)

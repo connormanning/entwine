@@ -25,6 +25,7 @@
 #include <entwine/util/fs.hpp>
 #include <entwine/util/info.hpp>
 #include <entwine/util/io.hpp>
+#include <entwine/util/memory.hpp>
 #include <entwine/util/pdal-mutex.hpp>
 #include <entwine/util/pipeline.hpp>
 #include <entwine/util/time.hpp>
@@ -41,6 +42,18 @@ std::string toFullPrecisionString(double d) {
         std::setprecision(std::numeric_limits<double>::max_digits10) << 
         d;
     return os.str();
+}
+
+uint64_t getDefaultCacheSize(const uint64_t points, const uint64_t memory)
+{
+    if (!points || !memory) return heuristics::cacheSize;
+
+    const uint64_t wanted = points / heuristics::pointsPerCachedChunk + 1;
+    const uint64_t allowed = static_cast<uint64_t>(
+        memory * heuristics::cacheMemoryFraction /
+        heuristics::bytesPerCachedChunk);
+
+    return std::max(heuristics::cacheSize, std::min(wanted, allowed));
 }
 }
 
@@ -306,7 +319,7 @@ void Builder::insert(
     table.setProcess([&]()
     {
         insertedSinceLastSleep += table.numPoints();
-        if (insertedSinceLastSleep > heuristics::sleepCount)
+        if (insertedSinceLastSleep > metadata.internal.sleepCount)
         {
             insertedSinceLastSleep = 0;
             clipper.clip();
@@ -637,6 +650,15 @@ Builder create(json j)
     // values from the config, which may explicitly override these.
     const SourceInfo analysis = manifest::reduce(sources);
     j = merge(analysis, j);
+
+    // Unless explicitly set, chunk cache size is based on input points and available memory.
+    if (!j.count("cacheSize"))
+    {
+        uint64_t points = getTotalPoints(manifest);
+        if (const auto subset = config::getSubset(j)) points /= subset->of;
+        j["cacheSize"] = getDefaultCacheSize(points, getPhysicalMemory());
+    }
+
     const Metadata metadata = config::getMetadata(j);
 
     return Builder(endpoints, metadata, manifest, hierarchy, verbose);

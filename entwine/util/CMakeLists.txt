@@ -7,6 +7,7 @@ set(
     "${BASE}/fs.cpp"
     "${BASE}/info.cpp"
     "${BASE}/io.cpp"
+    "${BASE}/memory.cpp"
     "${BASE}/pipeline.cpp"
 )
 
@@ -20,6 +21,7 @@ set(
     "${BASE}/json.hpp"
     "${BASE}/locker.hpp"
     "${BASE}/matrix.hpp"
+    "${BASE}/memory.hpp"
     "${BASE}/optional.hpp"
     "${BASE}/pdal-mutex.hpp"
     "${BASE}/pipeline.hpp"
